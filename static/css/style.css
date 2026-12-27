@@ -16,6 +16,9 @@
   --danger: #e5534b;
   --success: #3fb950;
   --warning: #d29922;
+  /* Nền khung ảnh sản phẩm: ảnh chụp sản phẩm có nền trắng nên khung cũng để trắng
+     để ảnh hòa vào khung, không bị viền đen bao quanh */
+  --photo-bg: #ffffff;
   --radius: 8px;
 }
 
@@ -305,7 +308,8 @@ main {
 
 .product-thumb {
   display: block;
-  background: var(--bg-soft);
+  background: var(--photo-bg);
+  border-bottom: 1px solid var(--border);
 }
 
 .product-thumb img {
@@ -374,10 +378,10 @@ main {
 }
 
 .detail-image {
-  background: var(--bg-card);
+  background: var(--photo-bg);
   border: 1px solid var(--border);
   border-radius: var(--radius);
-  padding: 24px;
+  padding: 16px;
 }
 
 .detail-image img {
@@ -517,7 +521,7 @@ main {
   width: 90px;
   height: 90px;
   object-fit: contain;
-  background: var(--bg);
+  background: var(--photo-bg);
   border: 1px solid var(--border);
   border-radius: 6px;
   padding: 6px;
@@ -557,7 +561,7 @@ main {
   width: 46px;
   height: 46px;
   object-fit: contain;
-  background: var(--bg-soft);
+  background: var(--photo-bg);
   border: 1px solid var(--border);
   border-radius: 6px;
   padding: 3px;
@@ -682,7 +686,7 @@ code {
   width: 54px;
   height: 54px;
   object-fit: contain;
-  background: var(--bg-soft);
+  background: var(--photo-bg);
   border-radius: 6px;
   padding: 4px;
 }
