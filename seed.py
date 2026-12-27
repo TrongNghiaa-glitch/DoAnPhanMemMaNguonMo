@@ -6,12 +6,15 @@ Chạy một lần sau khi đã có database:
 Nếu database đã có dữ liệu, script sẽ hỏi có xoá làm lại không.
 """
 
+import mimetypes
 import os
 
 from app import app, make_slug
 from models import Category, Order, OrderItem, Product, User, db
 
-# Thư mục chứa ảnh SVG có sẵn, dùng để nạp sẵn ảnh vào database khi seed
+# Thư mục chứa ảnh có sẵn:
+# - <slug sản phẩm>.jpg  : ảnh thật của từng sản phẩm (ưu tiên dùng)
+# - <slug danh mục>.svg  : ảnh dự phòng khi sản phẩm chưa có ảnh riêng
 IMAGE_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "static", "img")
 
 
@@ -66,17 +69,22 @@ def seed_data():
     db.session.flush()  # có id danh mục để gán cho sản phẩm
 
     for name, price, stock, category_slug, description in PRODUCTS:
-        image_name = f"{category_slug}.svg"
+        slug = make_slug(name)
+        # Ưu tiên ảnh riêng của sản phẩm (vd. chuot-logitech-g102.jpg),
+        # không có thì lấy ảnh SVG của danh mục (vd. chuot.svg)
+        image_name = f"{slug}.jpg"
+        if not os.path.exists(os.path.join(IMAGE_DIR, image_name)):
+            image_name = f"{category_slug}.svg"
         # Nạp sẵn nội dung ảnh vào BLOB để demo có ảnh thật ngay trong database
         image_bytes = read_image_bytes(image_name)
         db.session.add(
             Product(
                 name=name,
-                slug=make_slug(name),
+                slug=slug,
                 price=price,
                 stock=stock,
                 image=image_bytes,
-                image_mime="image/svg+xml" if image_bytes else "",
+                image_mime=mimetypes.guess_type(image_name)[0] or "" if image_bytes else "",
                 image_file=image_name if not image_bytes else "",
                 description=description,
                 category_id=category_map[category_slug].id,

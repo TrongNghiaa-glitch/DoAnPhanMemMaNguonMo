@@ -67,7 +67,7 @@ DoAnPhanMemMaNguonMo/
 │   └── gearshop.db     # Database SQLite (tự sinh, không cần commit)
 ├── static/
 │   ├── css/style.css   # Toàn bộ giao diện
-│   └── img/*.svg       # Ảnh có sẵn (seed nạp vào DB, đồng thời dùng làm ảnh dự phòng)
+│   └── img/            # Ảnh sản phẩm (*.jpg, đặt theo slug) + ảnh danh mục dự phòng (*.svg)
 └── templates/
     ├── base.html             # Khung chung: header, menu, footer, flash
     ├── error.html            # Trang 403 / 404
@@ -126,13 +126,13 @@ Ba cột, tên khớp đúng với thuộc tính trong class `Product` (`models.
 |---|---|---|---|
 | `image` | **BLOB** | `Product.image` | Nội dung file ảnh (bytes) |
 | `image_mime` | VARCHAR(50) | `Product.image_mime` | Định dạng: `image/png`, `image/svg+xml`... |
-| `image_file` | VARCHAR(120) | `Product.image_file` | Tên ảnh SVG có sẵn, dùng khi chưa upload |
+| `image_file` | VARCHAR(120) | `Product.image_file` | Tên ảnh có sẵn trong `static/img`, dùng khi chưa upload |
 
 Kiểm tra bằng SQL thấy đúng là BLOB:
 
 ```sql
 SELECT id, name, image_mime, typeof(image), length(image) FROM products;
--- 1 | PC Gaming Ryzen 5 | image/svg+xml | blob | 975
+-- 1 | PC Gaming Ryzen 5 | image/jpeg | blob | 182322
 ```
 
 **Cách phục vụ:** BLOB không nằm trong `static/` nên có route riêng
@@ -247,7 +247,7 @@ Flask test client và bằng curl trên server thật:
 | 13 | Xoá danh mục còn sản phẩm | Bị chặn |
 | 14 | Đăng ký trùng tên / mật khẩu không khớp | Bị chặn |
 | 15 | `SELECT typeof(image), length(image)` | Toàn bộ 18 sản phẩm là `blob`, độ dài > 0 |
-| 16 | `GET /anh-san-pham/1` | 200, `image/svg+xml`, có `nosniff` + CSP |
+| 16 | `GET /anh-san-pham/1` | 200, `image/jpeg`, có `nosniff` + CSP |
 | 17 | Upload PNG qua form admin | BLOB đúng bằng số byte gửi lên, mime `image/png` |
 | 18 | Upload `.txt` / file không đuôi | Bị chặn, ảnh cũ không đổi |
 | 19 | Upload ảnh > 4 MB | 413, trang lỗi thân thiện |

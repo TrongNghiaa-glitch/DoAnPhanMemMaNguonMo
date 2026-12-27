@@ -194,6 +194,20 @@ def inject_globals():
 
 
 @app.template_global()
+def preset_image_files():
+    """Tên các ảnh có sẵn trong static/img để admin chọn trong form sản phẩm."""
+    image_dir = os.path.join(app.static_folder, "img")
+    if not os.path.isdir(image_dir):
+        return []
+    names = [
+        name
+        for name in os.listdir(image_dir)
+        if os.path.splitext(name)[1].lower() in ALLOWED_IMAGE_TYPES
+    ]
+    return sorted(names)
+
+
+@app.template_global()
 def product_image_url(product):
     """URL ảnh của sản phẩm, dùng trong template.
 

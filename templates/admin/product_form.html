@@ -63,8 +63,8 @@
     <label for="image_file">Hoặc chọn ảnh có sẵn</label>
     <select id="image_file" name="image_file">
       <option value="default.svg" {% if product.image_file == 'default.svg' or not product.image_file %}selected{% endif %}>Mặc định</option>
-      {% for c in categories %}
-        <option value="{{ c.slug }}.svg" {% if product.image_file == c.slug ~ '.svg' %}selected{% endif %}>{{ c.name }}</option>
+      {% for f in preset_image_files() if f != 'default.svg' %}
+        <option value="{{ f }}" {% if product.image_file == f %}selected{% endif %}>{{ f }}</option>
       {% endfor %}
     </select>
   </fieldset>
