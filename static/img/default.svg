@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 150" width="200" height="150">
+  <rect width="200" height="150" fill="#171a21"/>
+  <rect x="55" y="45" width="90" height="60" rx="6" fill="none" stroke="#4f8cff" stroke-width="3"/>
+  <path d="M75 120h50" stroke="#4f8cff" stroke-width="3" stroke-linecap="round"/>
+  <path d="M70 45l30 30 30-30" fill="none" stroke="#4f8cff" stroke-width="3"/>
+  <text x="100" y="140" fill="#8b94a5" font-family="Arial" font-size="11" text-anchor="middle">GearPC</text>
+</svg>

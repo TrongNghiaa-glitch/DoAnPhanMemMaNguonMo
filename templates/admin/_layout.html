@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}Quản trị{% endblock %}
+
+{% block content %}
+<div class="admin-layout">
+  <aside class="admin-sidebar">
+    <h2>Quản trị</h2>
+    <nav>
+      <a href="{{ url_for('admin_dashboard') }}" class="{% if request.endpoint == 'admin_dashboard' %}active{% endif %}">Bảng điều khiển</a>
+      <a href="{{ url_for('admin_products') }}" class="{% if request.endpoint in ['admin_products', 'admin_product_create', 'admin_product_edit'] %}active{% endif %}">Sản phẩm</a>
+      <a href="{{ url_for('admin_categories') }}" class="{% if request.endpoint == 'admin_categories' %}active{% endif %}">Danh mục</a>
+      <a href="{{ url_for('admin_orders') }}" class="{% if request.endpoint == 'admin_orders' %}active{% endif %}">Đơn hàng</a>
+      <a href="{{ url_for('index') }}">← Về cửa hàng</a>
+    </nav>
+  </aside>
+
+  <div class="admin-content">
+    {% block admin_content %}{% endblock %}
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,82 @@
+{% extends "admin/_layout.html" %}
+{% block title %}{% if mode == 'create' %}Thêm sản phẩm{% else %}Sửa sản phẩm{% endif %}{% endblock %}
+
+{% block admin_content %}
+<h1>{% if mode == 'create' %}Thêm sản phẩm{% else %}Sửa sản phẩm #{{ product.id }}{% endif %}</h1>
+
+{# enctype="multipart/form-data" là bắt buộc để trình duyệt gửi được file #}
+<form method="post" enctype="multipart/form-data" class="form form-narrow">
+  <label for="name">Tên sản phẩm</label>
+  <input type="text" id="name" name="name" value="{{ product.name }}" required maxlength="120">
+
+  <div class="form-row">
+    <div>
+      <label for="price">Giá (đồng)</label>
+      <input type="number" id="price" name="price" value="{{ product.price }}" min="0" step="1000" required>
+    </div>
+    <div>
+      <label for="stock">Số lượng trong kho</label>
+      <input type="number" id="stock" name="stock" value="{{ product.stock }}" min="0" required>
+    </div>
+  </div>
+
+  <label for="category_id">Danh mục</label>
+  <select id="category_id" name="category_id" required>
+    <option value="">-- Chọn danh mục --</option>
+    {% for c in categories %}
+      <option value="{{ c.id }}" {% if product.category_id == c.id %}selected{% endif %}>{{ c.name }}</option>
+    {% endfor %}
+  </select>
+
+  <label for="description">Mô tả</label>
+  <textarea id="description" name="description" rows="4">{{ product.description }}</textarea>
+
+  <fieldset class="fieldset">
+    <legend>Ảnh sản phẩm</legend>
+
+    <div class="image-preview">
+      <img src="{{ product_image_url(product) }}" alt="Ảnh hiện tại">
+      <div>
+        {% if product.has_image %}
+          <p class="small">Ảnh đang lưu trong database
+            (<code>{{ product.image_mime }}</code>,
+            {{ (product.image|length / 1024)|round(1) }} KB).
+          </p>
+        {% else %}
+          <p class="small muted">Chưa có ảnh upload, đang dùng ảnh có sẵn
+            <code>{{ product.image_file or 'default.svg' }}</code>.</p>
+        {% endif %}
+      </div>
+    </div>
+
+    <label for="image_upload">Tải ảnh lên (png, jpg, gif, webp, svg — tối đa 4 MB)</label>
+    <input type="file" id="image_upload" name="image_upload" accept="image/png,image/jpeg,image/gif,image/webp,image/svg+xml">
+    <p class="hint">Ảnh upload sẽ được lưu trực tiếp vào database và thay cho ảnh có sẵn.</p>
+
+    {% if product.has_image %}
+      <label class="checkbox">
+        <input type="checkbox" name="remove_image">
+        Xoá ảnh đang lưu, quay về ảnh có sẵn bên dưới
+      </label>
+    {% endif %}
+
+    <label for="image_file">Hoặc chọn ảnh có sẵn</label>
+    <select id="image_file" name="image_file">
+      <option value="default.svg" {% if product.image_file == 'default.svg' or not product.image_file %}selected{% endif %}>Mặc định</option>
+      {% for c in categories %}
+        <option value="{{ c.slug }}.svg" {% if product.image_file == c.slug ~ '.svg' %}selected{% endif %}>{{ c.name }}</option>
+      {% endfor %}
+    </select>
+  </fieldset>
+
+  <label class="checkbox">
+    <input type="checkbox" name="is_active" {% if product.is_active %}checked{% endif %}>
+    Hiển thị trong cửa hàng
+  </label>
+
+  <div class="form-actions">
+    <button class="btn" type="submit">{% if mode == 'create' %}Thêm sản phẩm{% else %}Lưu thay đổi{% endif %}</button>
+    <a class="btn btn-ghost" href="{{ url_for('admin_products') }}">Huỷ</a>
+  </div>
+</form>
+{% endblock %}

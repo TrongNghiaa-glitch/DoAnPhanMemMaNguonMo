@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}Đơn hàng của tôi{% endblock %}
+
+{% block content %}
+<h1>Đơn hàng của tôi</h1>
+
+{% if orders %}
+  <table class="table">
+    <thead>
+      <tr>
+        <th>Mã đơn</th>
+        <th>Ngày đặt</th>
+        <th>Số món</th>
+        <th>Tổng tiền</th>
+        <th>Trạng thái</th>
+        <th></th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for o in orders %}
+        <tr>
+          <td data-label="Mã đơn">#{{ o.id }}</td>
+          <td data-label="Ngày đặt">{{ o.created_at.strftime('%d/%m/%Y %H:%M') }}</td>
+          <td data-label="Số món">{{ o.items|length }}</td>
+          <td data-label="Tổng tiền">{{ o.total|vnd }}</td>
+          <td data-label="Trạng thái">
+            <span class="status status-{{ o.status }}">{{ o.status|status_label }}</span>
+          </td>
+          <td><a class="btn btn-small btn-ghost" href="{{ url_for('order_detail', order_id=o.id) }}">Chi tiết</a></td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+{% else %}
+  <div class="empty-state">
+    <p>Bạn chưa có đơn hàng nào.</p>
+    <a class="btn" href="{{ url_for('index') }}">Mua sắm ngay</a>
+  </div>
+{% endif %}
+{% endblock %}

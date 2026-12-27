@@ -1,0 +1,71 @@
+{% extends "admin/_layout.html" %}
+{% block title %}Quản lý đơn hàng{% endblock %}
+
+{% block admin_content %}
+<h1>Đơn hàng</h1>
+
+<div class="filter-tabs">
+  <a href="{{ url_for('admin_orders') }}" class="{% if not status %}active{% endif %}">Tất cả</a>
+  {% for s in statuses %}
+    <a href="{{ url_for('admin_orders', status=s) }}" class="{% if status == s %}active{% endif %}">{{ s|status_label }}</a>
+  {% endfor %}
+</div>
+
+<table class="table">
+  <thead>
+    <tr>
+      <th>Mã</th>
+      <th>Khách</th>
+      <th>Ngày</th>
+      <th>Tổng tiền</th>
+      <th>Món</th>
+      <th>Trạng thái</th>
+      <th></th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for o in orders %}
+      <tr>
+        <td data-label="Mã">#{{ o.id }}</td>
+        <td data-label="Khách">{{ o.user.username }}</td>
+        <td data-label="Ngày">{{ o.created_at.strftime('%d/%m/%Y %H:%M') }}</td>
+        <td data-label="Tổng tiền">{{ o.total|vnd }}</td>
+        <td data-label="Món">
+          <details>
+            <summary>{{ o.items|length }} dòng</summary>
+            <ul class="mini-list">
+              {% for item in o.items %}
+                <li>{{ item.product.name }} × {{ item.quantity }}</li>
+              {% endfor %}
+            </ul>
+          </details>
+        </td>
+        <td data-label="Trạng thái">
+          <span class="status status-{{ o.status }}">{{ o.status|status_label }}</span>
+        </td>
+        <td class="actions">
+          {% if o.status != 'cancelled' and o.status != 'done' %}
+            <form method="post" action="{{ url_for('admin_order_status', order_id=o.id) }}" class="inline-form tight">
+              <select name="status">
+                {% for s in statuses if s != 'cancelled' %}
+                  <option value="{{ s }}" {% if s == o.status %}selected{% endif %}>{{ s|status_label }}</option>
+                {% endfor %}
+              </select>
+              <button class="btn btn-small" type="submit">Đổi</button>
+            </form>
+            <form method="post" action="{{ url_for('admin_order_status', order_id=o.id) }}"
+                  onsubmit="return confirm('Huỷ đơn #{{ o.id }} và hoàn hàng về kho?');">
+              <input type="hidden" name="status" value="cancelled">
+              <button class="btn btn-small btn-danger" type="submit">Huỷ đơn</button>
+            </form>
+          {% else %}
+            <span class="muted small">Không đổi được</span>
+          {% endif %}
+        </td>
+      </tr>
+    {% else %}
+      <tr><td colspan="7" class="muted">Không có đơn hàng nào.</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

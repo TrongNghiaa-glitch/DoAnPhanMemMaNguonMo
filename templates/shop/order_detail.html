@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% block title %}Đơn hàng #{{ order.id }}{% endblock %}
+
+{% block content %}
+<nav class="breadcrumb">
+  <a href="{{ url_for('index') }}">Trang chủ</a>
+  <span>/</span>
+  <a href="{{ url_for('my_orders') }}">Đơn hàng của tôi</a>
+  <span>/</span>
+  <span>#{{ order.id }}</span>
+</nav>
+
+<div class="page-head">
+  <h1>Đơn hàng #{{ order.id }}</h1>
+  <span class="status status-{{ order.status }}">{{ order.status|status_label }}</span>
+</div>
+
+<div class="info-grid">
+  <div class="info-box">
+    <h3>Ngày đặt</h3>
+    <p>{{ order.created_at.strftime('%d/%m/%Y %H:%M') }}</p>
+  </div>
+  <div class="info-box">
+    <h3>Người đặt</h3>
+    <p>{{ order.user.full_name or order.user.username }}</p>
+  </div>
+  <div class="info-box">
+    <h3>Tổng tiền</h3>
+    <p>{{ order.total|vnd }}</p>
+  </div>
+</div>
+
+{% if order.note %}
+  <div class="info-box">
+    <h3>Ghi chú</h3>
+    <p>{{ order.note }}</p>
+  </div>
+{% endif %}
+
+<table class="table">
+  <thead>
+    <tr><th>Sản phẩm</th><th>Đơn giá</th><th>Số lượng</th><th>Thành tiền</th></tr>
+  </thead>
+  <tbody>
+    {% for item in order.items %}
+      <tr>
+        <td data-label="Sản phẩm">{{ item.product.name }}</td>
+        <td data-label="Đơn giá">{{ item.unit_price|vnd }}</td>
+        <td data-label="Số lượng">{{ item.quantity }}</td>
+        <td data-label="Thành tiền">{{ item.subtotal|vnd }}</td>
+      </tr>
+    {% endfor %}
+  </tbody>
+  <tfoot>
+    <tr>
+      <td colspan="3" class="text-right">Tổng cộng</td>
+      <td><strong>{{ order.total|vnd }}</strong></td>
+    </tr>
+  </tfoot>
+</table>
+{% endblock %}

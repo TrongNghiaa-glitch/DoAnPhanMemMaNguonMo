@@ -1,0 +1,16 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Database SQLite (tự sinh, chạy seed.py để có lại)
+instance/
+
+# IDE
+.vscode/
+.idea/
+
+# Hệ điều hành
+Thumbs.db
+.DS_Store

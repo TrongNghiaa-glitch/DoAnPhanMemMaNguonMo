@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}GearPC{% endblock %} — Cửa hàng gear máy tính</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="logo" href="{{ url_for('index') }}">Gear<span>PC</span></a>
+
+      <form class="search" action="{{ url_for('index') }}" method="get">
+        <input type="text" name="q" placeholder="Tìm sản phẩm..." value="{{ request.args.get('q', '') }}">
+        <button type="submit">Tìm</button>
+      </form>
+
+      <nav class="main-nav">
+        <a href="{{ url_for('cart_view') }}" class="cart-link">
+          Giỏ hàng
+          {% if cart_count %}<span class="badge">{{ cart_count }}</span>{% endif %}
+        </a>
+
+        {% if current_user %}
+          <a href="{{ url_for('my_orders') }}">Đơn của tôi</a>
+          {% if current_user.is_admin %}
+            <a href="{{ url_for('admin_dashboard') }}" class="admin-link">Quản trị</a>
+          {% endif %}
+          <span class="user-name">{{ current_user.full_name or current_user.username }}</span>
+          <a href="{{ url_for('logout') }}">Đăng xuất</a>
+        {% else %}
+          <a href="{{ url_for('login') }}">Đăng nhập</a>
+          <a href="{{ url_for('register') }}" class="btn btn-small">Đăng ký</a>
+        {% endif %}
+      </nav>
+    </div>
+
+    <div class="container category-bar">
+      <a href="{{ url_for('index') }}" class="{% if not request.args.get('category') %}active{% endif %}">Tất cả</a>
+      {% for c in categories %}
+        <a href="{{ url_for('index', category=c.slug) }}"
+           class="{% if request.args.get('category') == c.slug %}active{% endif %}">{{ c.name }}</a>
+      {% endfor %}
+    </div>
+  </header>
+
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+      <div class="container flash-wrap">
+        {% for category, message in messages %}
+          <div class="flash flash-{{ category }}">{{ message }}</div>
+        {% endfor %}
+      </div>
+    {% endif %}
+  {% endwith %}
+
+  <main class="container">
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <p>GearPC — đồ án môn Phần mềm mã nguồn mở. Xây dựng bằng Python, Flask và SQLite.</p>
+    </div>
+  </footer>
+
+  {% block scripts %}{% endblock %}
+</body>
+</html>

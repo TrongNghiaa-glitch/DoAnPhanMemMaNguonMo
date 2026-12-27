@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+{% block title %}Giỏ hàng{% endblock %}
+
+{% block content %}
+<h1>Giỏ hàng</h1>
+
+{% if items %}
+  <div class="cart-layout">
+    <table class="table cart-table">
+      <thead>
+        <tr>
+          <th>Sản phẩm</th>
+          <th>Đơn giá</th>
+          <th>Số lượng</th>
+          <th>Thành tiền</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for item in items %}
+          <tr>
+            <td data-label="Sản phẩm">
+              <div class="cart-product">
+                <img src="{{ product_image_url(item.product) }}" alt="">
+                <a href="{{ url_for('product_detail', slug=item.product.slug) }}">{{ item.product.name }}</a>
+              </div>
+            </td>
+            <td data-label="Đơn giá">{{ item.product.price|vnd }}</td>
+            <td data-label="Số lượng">
+              <form method="post" action="{{ url_for('cart_update', product_id=item.product.id) }}" class="qty-form">
+                <input type="number" name="quantity" value="{{ item.quantity }}" min="0" max="{{ item.product.stock }}">
+                <button class="btn btn-small btn-ghost" type="submit">Cập nhật</button>
+              </form>
+            </td>
+            <td data-label="Thành tiền">{{ item.line_total|vnd }}</td>
+            <td>
+              <form method="post" action="{{ url_for('cart_remove', product_id=item.product.id) }}">
+                <button class="btn btn-small btn-danger" type="submit">Xoá</button>
+              </form>
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+
+    <aside class="cart-summary">
+      <h2>Tóm tắt</h2>
+      <div class="summary-row">
+        <span>Tạm tính</span>
+        <span>{{ total|vnd }}</span>
+      </div>
+      <div class="summary-row">
+        <span>Phí vận chuyển</span>
+        <span>Miễn phí</span>
+      </div>
+      <div class="summary-row total">
+        <span>Tổng cộng</span>
+        <span>{{ total|vnd }}</span>
+      </div>
+      <a class="btn btn-block" href="{{ url_for('checkout') }}">Tiến hành đặt hàng</a>
+      <a class="btn btn-block btn-ghost" href="{{ url_for('index') }}">Tiếp tục mua</a>
+    </aside>
+  </div>
+{% else %}
+  <div class="empty-state">
+    <p>Giỏ hàng của bạn đang trống.</p>
+    <a class="btn" href="{{ url_for('index') }}">Mua sắm ngay</a>
+  </div>
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+<script>
+  // Nút tăng/giảm số lượng: chỉ dùng để đổi value, form tự submit khi bấm "Cập nhật"
+  document.querySelectorAll('.qty-form input[type="number"]').forEach(function (input) {
+    input.addEventListener('change', function () {
+      var max = parseInt(input.max, 10);
+      var value = parseInt(input.value, 10) || 0;
+      if (value > max) input.value = max;
+      if (value < 0) input.value = 0;
+    });
+  });
+</script>
+{% endblock %}
