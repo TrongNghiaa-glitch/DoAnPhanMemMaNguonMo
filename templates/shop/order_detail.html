@@ -1,13 +1,14 @@
 {% extends "base.html" %}
 {% block title %}Đơn hàng #{{ order.id }}{% endblock %}
+{% block meta_description %}Chi tiết đơn hàng #{{ order.id }} tại GearPC.{% endblock %}
 
 {% block content %}
-<nav class="breadcrumb">
+<nav class="breadcrumb" aria-label="Đường dẫn">
   <a href="{{ url_for('index') }}">Trang chủ</a>
-  <span>/</span>
+  <span aria-hidden="true">/</span>
   <a href="{{ url_for('my_orders') }}">Đơn hàng của tôi</a>
-  <span>/</span>
-  <span>#{{ order.id }}</span>
+  <span aria-hidden="true">/</span>
+  <span aria-current="page">#{{ order.id }}</span>
 </nav>
 
 <div class="page-head">
@@ -16,17 +17,17 @@
 </div>
 
 <div class="info-grid">
-  <div class="info-box">
+  <div class="info-box" style="margin-bottom: 0;">
     <h3>Ngày đặt</h3>
     <p>{{ order.created_at.strftime('%d/%m/%Y %H:%M') }}</p>
   </div>
-  <div class="info-box">
+  <div class="info-box" style="margin-bottom: 0;">
     <h3>Người đặt</h3>
     <p>{{ order.user.full_name or order.user.username }}</p>
   </div>
-  <div class="info-box">
+  <div class="info-box" style="margin-bottom: 0;">
     <h3>Tổng tiền</h3>
-    <p>{{ order.total|vnd }}</p>
+    <p class="num" style="text-align: left; color: var(--accent-text); font-weight: 700;">{{ order.total|vnd }}</p>
   </div>
 </div>
 
@@ -37,25 +38,32 @@
   </div>
 {% endif %}
 
-<table class="table">
-  <thead>
-    <tr><th>Sản phẩm</th><th>Đơn giá</th><th>Số lượng</th><th>Thành tiền</th></tr>
-  </thead>
-  <tbody>
-    {% for item in order.items %}
+<div class="table-wrap table-responsive-cards">
+  <table class="table">
+    <thead>
       <tr>
-        <td data-label="Sản phẩm">{{ item.product.name }}</td>
-        <td data-label="Đơn giá">{{ item.unit_price|vnd }}</td>
-        <td data-label="Số lượng">{{ item.quantity }}</td>
-        <td data-label="Thành tiền">{{ item.subtotal|vnd }}</td>
+        <th scope="col">Sản phẩm</th>
+        <th scope="col" class="text-right">Đơn giá</th>
+        <th scope="col" class="text-right">Số lượng</th>
+        <th scope="col" class="text-right">Thành tiền</th>
       </tr>
-    {% endfor %}
-  </tbody>
-  <tfoot>
-    <tr>
-      <td colspan="3" class="text-right">Tổng cộng</td>
-      <td><strong>{{ order.total|vnd }}</strong></td>
-    </tr>
-  </tfoot>
-</table>
+    </thead>
+    <tbody>
+      {% for item in order.items %}
+        <tr>
+          <td data-label="Sản phẩm" class="cell-wide"><span class="cell-value">{{ item.product.name }}</span></td>
+          <td data-label="Đơn giá" class="num">{{ item.unit_price|vnd }}</td>
+          <td data-label="Số lượng" class="num">{{ item.quantity }}</td>
+          <td data-label="Thành tiền" class="num"><strong>{{ item.subtotal|vnd }}</strong></td>
+        </tr>
+      {% endfor %}
+    </tbody>
+    <tfoot>
+      <tr>
+        <td colspan="3" class="text-right">Tổng cộng</td>
+        <td class="num" style="color: var(--accent-text);"><strong>{{ order.total|vnd }}</strong></td>
+      </tr>
+    </tfoot>
+  </table>
+</div>
 {% endblock %}

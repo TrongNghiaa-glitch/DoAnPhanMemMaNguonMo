@@ -1,29 +1,38 @@
 {% extends "base.html" %}
 {% block title %}Đặt hàng{% endblock %}
+{% block meta_description %}Xác nhận thông tin đơn hàng và hoàn tất đặt mua tại GearPC.{% endblock %}
 
 {% block content %}
-<h1>Xác nhận đặt hàng</h1>
+<div class="page-head">
+  <h1>Xác nhận đặt hàng</h1>
+</div>
 
 <div class="checkout-layout">
   <div>
-    <h2>Thông tin đơn hàng</h2>
-    <table class="table">
-      <thead>
-        <tr><th>Sản phẩm</th><th>Số lượng</th><th>Thành tiền</th></tr>
-      </thead>
-      <tbody>
-        {% for item in items %}
+    <h2>Sản phẩm trong đơn</h2>
+    <div class="table-wrap table-responsive-cards" style="margin-bottom: 20px;">
+      <table class="table">
+        <thead>
           <tr>
-            <td>{{ item.product.name }}</td>
-            <td>{{ item.quantity }}</td>
-            <td>{{ item.line_total|vnd }}</td>
+            <th scope="col">Sản phẩm</th>
+            <th scope="col" class="text-right">Số lượng</th>
+            <th scope="col" class="text-right">Thành tiền</th>
           </tr>
-        {% endfor %}
-      </tbody>
-    </table>
+        </thead>
+        <tbody>
+          {% for item in items %}
+            <tr>
+              <td data-label="Sản phẩm" class="cell-wide"><span class="cell-value">{{ item.product.name }}</span></td>
+              <td data-label="Số lượng" class="num">{{ item.quantity }}</td>
+              <td data-label="Thành tiền" class="num">{{ item.line_total|vnd }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
 
     <form method="post" class="form">
-      <label for="note">Ghi chú cho người bán (không bắt buộc)</label>
+      <label for="note">Ghi chú cho người bán <span class="muted">(tuỳ chọn)</span></label>
       <textarea id="note" name="note" rows="3" maxlength="255"
                 placeholder="Ví dụ: giao ngoài giờ hành chính, gọi trước khi giao..."></textarea>
 
@@ -40,11 +49,15 @@
       <span>Người nhận</span>
       <span>{{ current_user.full_name or current_user.username }}</span>
     </div>
+    <div class="summary-row">
+      <span>Phí vận chuyển</span>
+      <span class="tag tag-ok">Miễn phí</span>
+    </div>
     <div class="summary-row total">
       <span>Tổng cộng</span>
       <span>{{ total|vnd }}</span>
     </div>
-    <p class="muted small">Thanh toán khi nhận hàng. Đơn sẽ ở trạng thái "Chờ xử lý" cho đến khi admin xác nhận.</p>
+    <p class="muted small" style="margin: 4px 0 0;">Thanh toán khi nhận hàng. Đơn sẽ ở trạng thái "Chờ xử lý" cho đến khi quản trị viên xác nhận.</p>
   </aside>
 </div>
 {% endblock %}

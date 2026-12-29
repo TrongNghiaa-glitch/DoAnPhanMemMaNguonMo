@@ -249,10 +249,15 @@ def index():
     else:
         query = query.order_by(Product.created_at.desc(), Product.id.desc())
 
-    products = query.all()
+    page = max(1, request.args.get("page", 1, type=int))
+    pagination = query.paginate(page=page, per_page=12, error_out=False)
+    if pagination.pages and page > pagination.pages:
+        pagination = query.paginate(page=pagination.pages, per_page=12, error_out=False)
+
     return render_template(
         "shop/index.html",
-        products=products,
+        products=pagination.items,
+        pagination=pagination,
         keyword=keyword,
         active_category=active_category,
         sort=sort,

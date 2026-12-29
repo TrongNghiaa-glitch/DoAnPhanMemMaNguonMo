@@ -2,42 +2,77 @@
 {% block title %}Bảng điều khiển{% endblock %}
 
 {% block admin_content %}
-<h1>Bảng điều khiển</h1>
+<div class="page-head">
+  <div>
+    <h1>Bảng điều khiển</h1>
+    <p class="page-head-sub">Tổng quan doanh thu, đơn hàng và tồn kho</p>
+  </div>
+  <a class="btn btn-small" href="{{ url_for('admin_product_create') }}">+ Thêm sản phẩm</a>
+</div>
 
 <div class="stat-grid">
   <div class="stat-card">
-    <span class="stat-label">Doanh thu (đơn đã giao)</span>
+    <div class="stat-head">
+      <span class="stat-label">Doanh thu</span>
+      <span class="stat-icon" aria-hidden="true">
+        <svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+      </span>
+    </div>
     <span class="stat-value">{{ revenue|vnd }}</span>
+    <span class="hint">Tính từ đơn đã giao</span>
   </div>
   <div class="stat-card">
-    <span class="stat-label">Tổng đơn hàng</span>
+    <div class="stat-head">
+      <span class="stat-label">Tổng đơn hàng</span>
+      <span class="stat-icon" aria-hidden="true">
+        <svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/></svg>
+      </span>
+    </div>
     <span class="stat-value">{{ order_count }}</span>
+    <span class="hint">Mọi trạng thái</span>
   </div>
   <div class="stat-card">
-    <span class="stat-label">Sản phẩm</span>
+    <div class="stat-head">
+      <span class="stat-label">Sản phẩm</span>
+      <span class="stat-icon" aria-hidden="true">
+        <svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M21 16V8a2 2 0 0 0-1-1.7l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.7l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>
+      </span>
+    </div>
     <span class="stat-value">{{ product_count }}</span>
+    <span class="hint">Đang quản lý</span>
   </div>
   <div class="stat-card">
-    <span class="stat-label">Khách hàng</span>
+    <div class="stat-head">
+      <span class="stat-label">Khách hàng</span>
+      <span class="stat-icon" aria-hidden="true">
+        <svg class="icon icon-sm" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 20a8 8 0 0 1 16 0"/></svg>
+      </span>
+    </div>
     <span class="stat-value">{{ customer_count }}</span>
+    <span class="hint">Tài khoản người mua</span>
   </div>
 </div>
 
 <div class="two-col">
-  <section class="panel">
-    <h2>Đơn theo trạng thái</h2>
+  <section class="panel" style="margin-bottom: 0;">
+    <div class="panel-head">
+      <h2>Đơn theo trạng thái</h2>
+      <a class="small" href="{{ url_for('admin_orders') }}">Xem tất cả</a>
+    </div>
     <ul class="status-list">
       {% for status in ['pending', 'confirmed', 'shipping', 'done', 'cancelled'] %}
         <li>
           <span class="status status-{{ status }}">{{ status|status_label }}</span>
-          <strong>{{ status_counts.get(status, 0) }}</strong>
+          <strong class="num">{{ status_counts.get(status, 0) }}</strong>
         </li>
       {% endfor %}
     </ul>
   </section>
 
-  <section class="panel">
-    <h2>Top 5 bán chạy</h2>
+  <section class="panel" style="margin-bottom: 0;">
+    <div class="panel-head">
+      <h2>Top 5 bán chạy</h2>
+    </div>
     {% if best_sellers %}
       <ol class="rank-list">
         {% for name, sold in best_sellers %}
@@ -51,40 +86,71 @@
 </div>
 
 <div class="two-col">
-  <section class="panel">
-    <h2>Sắp hết hàng (dưới 5)</h2>
+  <section class="panel" style="margin-bottom: 0;">
+    <div class="panel-head">
+      <h2>Sắp hết hàng (dưới 5)</h2>
+      <a class="small" href="{{ url_for('admin_products') }}">Quản lý kho</a>
+    </div>
     {% if low_stock %}
-      <table class="table compact">
-        <tbody>
-          {% for p in low_stock %}
+      <div class="table-wrap">
+        <table class="table compact">
+          <thead>
             <tr>
-              <td>{{ p.name }}</td>
-              <td class="text-right">
-                {% if p.stock == 0 %}<span class="out">Hết</span>{% else %}{{ p.stock }}{% endif %}
-              </td>
+              <th scope="col">Sản phẩm</th>
+              <th scope="col" class="text-right">Tồn</th>
             </tr>
-          {% endfor %}
-        </tbody>
-      </table>
+          </thead>
+          <tbody>
+            {% for p in low_stock %}
+              <tr>
+                <td>
+                  <a class="cell-link" href="{{ url_for('admin_product_edit', product_id=p.id) }}">{{ p.name }}</a>
+                </td>
+                <td class="num">
+                  {% if p.stock == 0 %}
+                    <span class="tag tag-out">Hết</span>
+                  {% else %}
+                    <span class="tag tag-warn">{{ p.stock }}</span>
+                  {% endif %}
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
     {% else %}
       <p class="muted">Không có sản phẩm nào sắp hết hàng.</p>
     {% endif %}
   </section>
 
-  <section class="panel">
-    <h2>Đơn mới nhất</h2>
+  <section class="panel" style="margin-bottom: 0;">
+    <div class="panel-head">
+      <h2>Đơn mới nhất</h2>
+      <a class="small" href="{{ url_for('admin_orders') }}">Xem đơn hàng</a>
+    </div>
     {% if recent_orders %}
-      <table class="table compact">
-        <tbody>
-          {% for o in recent_orders %}
+      <div class="table-wrap">
+        <table class="table compact">
+          <thead>
             <tr>
-              <td>#{{ o.id }} — {{ o.user.username }}</td>
-              <td class="text-right">{{ o.total|vnd }}</td>
-              <td class="text-right"><span class="status status-{{ o.status }}">{{ o.status|status_label }}</span></td>
+              <th scope="col">Đơn / Khách</th>
+              <th scope="col" class="text-right">Tổng</th>
+              <th scope="col" class="text-right">Trạng thái</th>
             </tr>
-          {% endfor %}
-        </tbody>
-      </table>
+          </thead>
+          <tbody>
+            {% for o in recent_orders %}
+              <tr>
+                <td>
+                  <a class="cell-link" href="{{ url_for('admin_orders', status=o.status) }}">#{{ o.id }} — {{ o.user.username }}</a>
+                </td>
+                <td class="num">{{ o.total|vnd }}</td>
+                <td class="text-right"><span class="status status-{{ o.status }}">{{ o.status|status_label }}</span></td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
     {% else %}
       <p class="muted">Chưa có đơn hàng nào.</p>
     {% endif %}

@@ -2,51 +2,63 @@
 {% block title %}Quản lý danh mục{% endblock %}
 
 {% block admin_content %}
-<h1>Danh mục</h1>
+<div class="page-head">
+  <div>
+    <h1>Danh mục</h1>
+    <p class="page-head-sub">{{ categories|length }} danh mục sản phẩm</p>
+  </div>
+</div>
 
 <section class="panel">
   <h2>Thêm danh mục mới</h2>
-  <form method="post" action="{{ url_for('admin_category_create') }}" class="inline-form">
-    <input type="text" name="name" placeholder="Tên danh mục" required maxlength="50">
-    <input type="text" name="description" placeholder="Mô tả ngắn" maxlength="255">
+  <form method="post" action="{{ url_for('admin_category_create') }}" class="inline-form" style="margin-bottom: 0;">
+    <label class="sr-only" for="new-cat-name">Tên danh mục mới</label>
+    <input id="new-cat-name" type="text" name="name" placeholder="Tên danh mục" required maxlength="50">
+    <label class="sr-only" for="new-cat-desc">Mô tả ngắn danh mục mới</label>
+    <input id="new-cat-desc" type="text" name="description" placeholder="Mô tả ngắn" maxlength="255" style="flex: 1; min-width: 200px;">
     <button class="btn btn-small" type="submit">Thêm</button>
   </form>
 </section>
 
-<table class="table">
-  <thead>
-    <tr>
-      <th>ID</th>
-      <th>Tên / mô tả</th>
-      <th>Slug</th>
-      <th>Số sản phẩm</th>
-      <th></th>
-    </tr>
-  </thead>
-  <tbody>
-    {% for c in categories %}
+<div class="table-wrap table-responsive-cards">
+  <table class="table">
+    <thead>
       <tr>
-        <td data-label="ID">{{ c.id }}</td>
-        <td data-label="Tên">
-          <form method="post" action="{{ url_for('admin_category_edit', category_id=c.id) }}" class="inline-form tight">
-            <input type="text" name="name" value="{{ c.name }}" required maxlength="50">
-            <input type="text" name="description" value="{{ c.description }}" maxlength="255" placeholder="Mô tả">
-            <button class="btn btn-small btn-ghost" type="submit">Lưu</button>
-          </form>
-        </td>
-        <td data-label="Slug"><code>{{ c.slug }}</code></td>
-        <td data-label="Số sản phẩm">{{ c.products|length }}</td>
-        <td>
-          <form method="post" action="{{ url_for('admin_category_delete', category_id=c.id) }}"
-                onsubmit="return confirm('Xoá danh mục {{ c.name }}?');">
-            <button class="btn btn-small btn-danger" type="submit"
-                    {% if c.products %}disabled title="Danh mục còn sản phẩm"{% endif %}>Xoá</button>
-          </form>
-        </td>
+        <th scope="col">ID</th>
+        <th scope="col">Tên / mô tả</th>
+        <th scope="col">Slug</th>
+        <th scope="col" class="text-right">Số SP</th>
+        <th scope="col" class="text-right">Thao tác</th>
       </tr>
-    {% else %}
-      <tr><td colspan="5" class="muted">Chưa có danh mục nào.</td></tr>
-    {% endfor %}
-  </tbody>
-</table>
+    </thead>
+    <tbody>
+      {% for c in categories %}
+        <tr>
+          <td data-label="ID" class="num" style="text-align: left;">{{ c.id }}</td>
+          <td data-label="Tên / mô tả" class="cell-wide">
+            <form method="post" action="{{ url_for('admin_category_edit', category_id=c.id) }}" class="cat-edit-form cell-value">
+              <input type="text" name="name" value="{{ c.name }}" required maxlength="50"
+                     aria-label="Tên danh mục {{ c.name }}">
+              <input type="text" name="description" value="{{ c.description }}" maxlength="255" placeholder="Mô tả"
+                     aria-label="Mô tả danh mục {{ c.name }}">
+              <button class="btn btn-small btn-ghost" type="submit">Lưu</button>
+            </form>
+          </td>
+          <td data-label="Slug"><code>{{ c.slug }}</code></td>
+          <td data-label="Số SP" class="num">{{ c.products|length }}</td>
+          <td class="actions">
+            <form method="post" action="{{ url_for('admin_category_delete', category_id=c.id) }}"
+                  onsubmit="return confirm('Xoá danh mục {{ c.name }}?');">
+              <button class="btn btn-small btn-danger" type="submit"
+                      {% if c.products %}disabled title="Danh mục còn sản phẩm"{% endif %}>Xoá</button>
+              {% if c.products %}<span class="disabled-hint">Còn {{ c.products|length }} SP</span>{% endif %}
+            </form>
+          </td>
+        </tr>
+      {% else %}
+        <tr><td colspan="5" class="muted">Chưa có danh mục nào.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
 {% endblock %}

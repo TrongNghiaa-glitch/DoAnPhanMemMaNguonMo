@@ -1,16 +1,33 @@
 {% extends "base.html" %}
 {% block title %}Quản trị{% endblock %}
+{% block meta_description %}Bảng quản trị sản phẩm, danh mục và đơn hàng GearPC.{% endblock %}
 
 {% block content %}
 <div class="admin-layout">
-  <aside class="admin-sidebar">
+  <aside class="admin-sidebar" aria-label="Menu quản trị">
     <h2>Quản trị</h2>
     <nav>
-      <a href="{{ url_for('admin_dashboard') }}" class="{% if request.endpoint == 'admin_dashboard' %}active{% endif %}">Bảng điều khiển</a>
-      <a href="{{ url_for('admin_products') }}" class="{% if request.endpoint in ['admin_products', 'admin_product_create', 'admin_product_edit'] %}active{% endif %}">Sản phẩm</a>
-      <a href="{{ url_for('admin_categories') }}" class="{% if request.endpoint == 'admin_categories' %}active{% endif %}">Danh mục</a>
-      <a href="{{ url_for('admin_orders') }}" class="{% if request.endpoint == 'admin_orders' %}active{% endif %}">Đơn hàng</a>
-      <a href="{{ url_for('index') }}">← Về cửa hàng</a>
+      <a href="{{ url_for('admin_dashboard') }}" class="{% if request.endpoint == 'admin_dashboard' %}active{% endif %}">
+        <svg class="icon icon-sm" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>
+        <span>Bảng điều khiển</span>
+      </a>
+      <a href="{{ url_for('admin_products') }}" class="{% if request.endpoint in ['admin_products', 'admin_product_create', 'admin_product_edit'] %}active{% endif %}">
+        <svg class="icon icon-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 16V8a2 2 0 0 0-1-1.7l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.7l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><path d="M3.3 7 12 12l8.7-5M12 22V12"/></svg>
+        <span>Sản phẩm</span>
+      </a>
+      <a href="{{ url_for('admin_categories') }}" class="{% if request.endpoint == 'admin_categories' %}active{% endif %}">
+        <svg class="icon icon-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg>
+        <span>Danh mục</span>
+      </a>
+      <a href="{{ url_for('admin_orders') }}" class="{% if request.endpoint == 'admin_orders' %}active{% endif %}">
+        <svg class="icon icon-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/><path d="m9 14 2 2 4-4"/></svg>
+        <span>Đơn hàng</span>
+      </a>
+      <div class="sidebar-divider" role="separator"></div>
+      <a href="{{ url_for('index') }}">
+        <svg class="icon icon-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5m6 6-6-6 6-6"/></svg>
+        <span>Về cửa hàng</span>
+      </a>
     </nav>
   </aside>
 

@@ -28,7 +28,7 @@ class User(db.Model):
 
     def set_password(self, raw_password):
         """Không bao giờ lưu mật khẩu gốc, chỉ lưu chuỗi hash."""
-        self.password_hash = generate_password_hash(raw_password)
+        self.password_hash = generate_password_hash(raw_password, method="pbkdf2:sha256")
 
     def check_password(self, raw_password):
         """So sánh mật khẩu người dùng nhập với hash đã lưu."""

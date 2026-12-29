@@ -1,36 +1,46 @@
 {% extends "base.html" %}
 {% block title %}Đơn hàng của tôi{% endblock %}
+{% block meta_description %}Theo dõi lịch sử và trạng thái đơn hàng của bạn tại GearPC.{% endblock %}
 
 {% block content %}
-<h1>Đơn hàng của tôi</h1>
+<div class="page-head">
+  <div>
+    <h1>Đơn hàng của tôi</h1>
+    {% if orders %}<p class="page-head-sub">{{ orders|length }} đơn hàng</p>{% endif %}
+  </div>
+</div>
 
 {% if orders %}
-  <table class="table">
-    <thead>
-      <tr>
-        <th>Mã đơn</th>
-        <th>Ngày đặt</th>
-        <th>Số món</th>
-        <th>Tổng tiền</th>
-        <th>Trạng thái</th>
-        <th></th>
-      </tr>
-    </thead>
-    <tbody>
-      {% for o in orders %}
+  <div class="table-wrap table-responsive-cards">
+    <table class="table">
+      <thead>
         <tr>
-          <td data-label="Mã đơn">#{{ o.id }}</td>
-          <td data-label="Ngày đặt">{{ o.created_at.strftime('%d/%m/%Y %H:%M') }}</td>
-          <td data-label="Số món">{{ o.items|length }}</td>
-          <td data-label="Tổng tiền">{{ o.total|vnd }}</td>
-          <td data-label="Trạng thái">
-            <span class="status status-{{ o.status }}">{{ o.status|status_label }}</span>
-          </td>
-          <td><a class="btn btn-small btn-ghost" href="{{ url_for('order_detail', order_id=o.id) }}">Chi tiết</a></td>
+          <th scope="col">Mã đơn</th>
+          <th scope="col">Ngày đặt</th>
+          <th scope="col" class="text-right">Số món</th>
+          <th scope="col" class="text-right">Tổng tiền</th>
+          <th scope="col">Trạng thái</th>
+          <th scope="col" class="text-right">Thao tác</th>
         </tr>
-      {% endfor %}
-    </tbody>
-  </table>
+      </thead>
+      <tbody>
+        {% for o in orders %}
+          <tr>
+            <td data-label="Mã đơn" class="num" style="text-align: left;"><strong>#{{ o.id }}</strong></td>
+            <td data-label="Ngày đặt">{{ o.created_at.strftime('%d/%m/%Y %H:%M') }}</td>
+            <td data-label="Số món" class="num">{{ o.items|length }}</td>
+            <td data-label="Tổng tiền" class="num"><strong>{{ o.total|vnd }}</strong></td>
+            <td data-label="Trạng thái">
+              <span class="status status-{{ o.status }}">{{ o.status|status_label }}</span>
+            </td>
+            <td class="actions">
+              <a class="btn btn-small btn-ghost" href="{{ url_for('order_detail', order_id=o.id) }}">Chi tiết</a>
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
 {% else %}
   <div class="empty-state">
     <p>Bạn chưa có đơn hàng nào.</p>

@@ -1,19 +1,67 @@
 {% extends "base.html" %}
 {% block title %}GearPC{% endblock %}
+{% block meta_description %}Mua sắm bàn phím cơ, chuột gaming, màn hình, tai nghe, laptop và PC chính hãng tại GearPC.{% endblock %}
 
 {% block content %}
-<div class="page-head">
+{% if not active_category and not keyword and pagination.page == 1 %}
+  <section class="hero" aria-label="Giới thiệu GearPC">
+    <div class="hero-copy">
+      <span class="hero-eyebrow">Gear &amp; PC chính hãng</span>
+      <h1>Nâng cấp góc máy chuẩn game thủ &amp; dân công nghệ</h1>
+      <p>Chọn nhanh bàn phím cơ, chuột không dây, màn hình tần số quét cao và PC lắp sẵn — giá minh bạch, kiểm kho trực tiếp.</p>
+      <div class="hero-actions">
+        <a class="btn" href="#catalog">Khám phá sản phẩm</a>
+        <a class="btn btn-ghost" href="{{ url_for('cart_view') }}">Xem giỏ hàng</a>
+      </div>
+    </div>
+
+    <div class="hero-perks">
+      <div class="perk-item">
+        <span class="perk-icon" aria-hidden="true">
+          <svg class="icon" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+        </span>
+        <div>
+          <strong>Giao hàng toàn quốc</strong>
+          <span>Miễn phí vận chuyển mọi đơn</span>
+        </div>
+      </div>
+      <div class="perk-item">
+        <span class="perk-icon" aria-hidden="true">
+          <svg class="icon" viewBox="0 0 24 24"><path d="M12 3l7 4v5c0 4.5-3 8.2-7 9-4-.8-7-4.5-7-9V7l7-4z"/><path d="m9.5 12 1.8 1.8 3.5-3.6"/></svg>
+        </span>
+        <div>
+          <strong>Bảo hành rõ ràng</strong>
+          <span>Đổi trả nhanh nếu lỗi NSX</span>
+        </div>
+      </div>
+      <div class="perk-item">
+        <span class="perk-icon" aria-hidden="true">
+          <svg class="icon" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18"/></svg>
+        </span>
+        <div>
+          <strong>Thanh toán khi nhận</strong>
+          <span>An tâm kiểm tra hàng trước</span>
+        </div>
+      </div>
+    </div>
+  </section>
+{% endif %}
+
+<div class="page-head" id="catalog">
   <div>
     <h1>
       {% if active_category %}{{ active_category.name }}{% elif keyword %}Kết quả cho "{{ keyword }}"{% else %}Tất cả sản phẩm{% endif %}
     </h1>
-    <p class="muted">{{ products|length }} sản phẩm</p>
+    <p class="page-head-sub">
+      {{ pagination.total }} sản phẩm{% if pagination.pages > 1 %} · Trang {{ pagination.page }}/{{ pagination.pages }}{% endif %}
+    </p>
   </div>
 
   <form class="sort-form" method="get">
     {% if keyword %}<input type="hidden" name="q" value="{{ keyword }}">{% endif %}
     {% if active_category %}<input type="hidden" name="category" value="{{ active_category.slug }}">{% endif %}
-    <select name="sort" onchange="this.form.submit()">
+    <label for="sort-select">Sắp xếp:</label>
+    <select id="sort-select" name="sort" aria-label="Sắp xếp sản phẩm" onchange="this.form.submit()">
       <option value="" {% if not sort %}selected{% endif %}>Mới nhất</option>
       <option value="price_asc" {% if sort == 'price_asc' %}selected{% endif %}>Giá thấp đến cao</option>
       <option value="price_desc" {% if sort == 'price_desc' %}selected{% endif %}>Giá cao đến thấp</option>
@@ -26,27 +74,78 @@
     {% for p in products %}
       <article class="product-card">
         <a href="{{ url_for('product_detail', slug=p.slug) }}" class="product-thumb">
-          <img src="{{ product_image_url(p) }}" alt="{{ p.name }}">
+          <img src="{{ product_image_url(p) }}" alt="{{ p.name }}" loading="lazy">
+          {% if not p.in_stock %}
+            <span class="thumb-badge thumb-badge-out">Hết hàng</span>
+          {% elif p.stock < 5 %}
+            <span class="thumb-badge thumb-badge-low">Còn {{ p.stock }}</span>
+          {% endif %}
         </a>
         <div class="product-body">
           <span class="product-cat">{{ p.category.name }}</span>
           <h2 class="product-name">
             <a href="{{ url_for('product_detail', slug=p.slug) }}">{{ p.name }}</a>
           </h2>
-          <p class="product-price">{{ p.price|vnd }}</p>
-
-          {% if p.in_stock %}
-            <form method="post" action="{{ url_for('cart_add', product_id=p.id) }}">
-              <input type="hidden" name="next" value="{{ request.full_path }}">
-              <button class="btn btn-block" type="submit">Thêm vào giỏ</button>
-            </form>
-          {% else %}
-            <button class="btn btn-block btn-disabled" disabled>Hết hàng</button>
-          {% endif %}
+          <div class="product-card-footer">
+            <p class="product-price">{{ p.price|vnd }}</p>
+            {% if p.in_stock %}
+              <form method="post" action="{{ url_for('cart_add', product_id=p.id) }}">
+                <input type="hidden" name="next" value="{{ request.full_path }}">
+                <button class="btn btn-soft btn-block" type="submit">Thêm vào giỏ</button>
+              </form>
+            {% else %}
+              <button class="btn btn-block btn-disabled" disabled>Hết hàng</button>
+            {% endif %}
+          </div>
         </div>
       </article>
     {% endfor %}
   </div>
+
+  {% if pagination.pages > 1 %}
+    {% set cat_slug = active_category.slug if active_category else None %}
+    {% set q_val = keyword or None %}
+    {% set sort_val = sort or None %}
+    <nav class="pagination" aria-label="Phân trang sản phẩm">
+      {% if pagination.has_prev %}
+        <a class="page-link" href="{{ url_for('index', page=pagination.prev_num, q=q_val, category=cat_slug, sort=sort_val) }}" aria-label="Trang trước">
+          <svg class="icon icon-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+          <span>Trước</span>
+        </a>
+      {% else %}
+        <span class="page-link page-disabled" aria-disabled="true">
+          <svg class="icon icon-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+          <span>Trước</span>
+        </span>
+      {% endif %}
+
+      <div class="page-numbers">
+        {% for p_num in pagination.iter_pages(left_edge=1, left_current=1, right_current=2, right_edge=1) %}
+          {% if p_num %}
+            {% if p_num == pagination.page %}
+              <span class="page-link page-active" aria-current="page">{{ p_num }}</span>
+            {% else %}
+              <a class="page-link" href="{{ url_for('index', page=p_num, q=q_val, category=cat_slug, sort=sort_val) }}" aria-label="Trang {{ p_num }}">{{ p_num }}</a>
+            {% endif %}
+          {% else %}
+            <span class="page-ellipsis" aria-hidden="true">…</span>
+          {% endif %}
+        {% endfor %}
+      </div>
+
+      {% if pagination.has_next %}
+        <a class="page-link" href="{{ url_for('index', page=pagination.next_num, q=q_val, category=cat_slug, sort=sort_val) }}" aria-label="Trang sau">
+          <span>Sau</span>
+          <svg class="icon icon-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+        </a>
+      {% else %}
+        <span class="page-link page-disabled" aria-disabled="true">
+          <span>Sau</span>
+          <svg class="icon icon-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+        </span>
+      {% endif %}
+    </nav>
+  {% endif %}
 {% else %}
   <div class="empty-state">
     <p>Không tìm thấy sản phẩm nào phù hợp.</p>

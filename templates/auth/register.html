@@ -1,27 +1,45 @@
 {% extends "base.html" %}
 {% block title %}Đăng ký{% endblock %}
+{% block meta_description %}Tạo tài khoản GearPC miễn phí để đặt hàng và lưu lịch sử mua sắm.{% endblock %}
 
 {% block content %}
 <div class="auth-box">
   <h1>Đăng ký tài khoản</h1>
+  <p class="auth-subtitle">Tạo tài khoản mới chỉ trong vài giây.</p>
 
   <form method="post" class="form">
-    <label for="username">Tên đăng nhập</label>
+    <label for="username">Tên đăng nhập <span class="req" aria-hidden="true">*</span></label>
     <input type="text" id="username" name="username" value="{{ username }}" required autofocus
-           minlength="3" maxlength="50" pattern="[a-zA-Z0-9_]+">
+           minlength="3" maxlength="50" pattern="[a-zA-Z0-9_]+" autocomplete="username">
     <p class="hint">Ít nhất 3 ký tự, chỉ gồm chữ, số và dấu gạch dưới.</p>
 
-    <label for="full_name">Họ tên</label>
-    <input type="text" id="full_name" name="full_name" value="{{ full_name }}" maxlength="100">
+    <label for="full_name">Họ tên <span class="muted">(tuỳ chọn)</span></label>
+    <input type="text" id="full_name" name="full_name" value="{{ full_name }}" maxlength="100" autocomplete="name">
 
-    <label for="password">Mật khẩu</label>
-    <input type="password" id="password" name="password" required minlength="6">
+    <label for="password">Mật khẩu <span class="req" aria-hidden="true">*</span></label>
+    <div class="password-field">
+      <input type="password" id="password" name="password" required minlength="6" autocomplete="new-password">
+      <button type="button" class="pw-toggle" data-target="password" aria-label="Hiện mật khẩu" aria-pressed="false">
+        <svg class="icon icon-sm" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/>
+          <circle cx="12" cy="12" r="3"/>
+        </svg>
+      </button>
+    </div>
     <p class="hint">Ít nhất 6 ký tự.</p>
 
-    <label for="confirm">Nhập lại mật khẩu</label>
-    <input type="password" id="confirm" name="confirm" required minlength="6">
+    <label for="confirm">Nhập lại mật khẩu <span class="req" aria-hidden="true">*</span></label>
+    <div class="password-field">
+      <input type="password" id="confirm" name="confirm" required minlength="6" autocomplete="new-password">
+      <button type="button" class="pw-toggle" data-target="confirm" aria-label="Hiện mật khẩu nhập lại" aria-pressed="false">
+        <svg class="icon icon-sm" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/>
+          <circle cx="12" cy="12" r="3"/>
+        </svg>
+      </button>
+    </div>
 
-    <button class="btn btn-block" type="submit">Tạo tài khoản</button>
+    <button class="btn btn-block form-submit-gap" type="submit">Tạo tài khoản</button>
   </form>
 
   <p class="auth-alt">
